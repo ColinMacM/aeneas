@@ -566,7 +566,7 @@ let extract_unop (span : Meta.span)
     (extract_expr : inside:bool -> texpr -> unit) (fmt : F.formatter)
     ~(inside : bool) (unop : unop) (arg : texpr) : unit =
   match unop with
-  | Not _ | Neg _ | ArrayToSlice ->
+  | Not _ | Neg _ | FloatNeg _ | ArrayToSlice ->
       let unop = unop_name unop in
       if inside then F.pp_print_string fmt "(";
       F.pp_print_string fmt unop;
@@ -592,6 +592,28 @@ let extract_binop (span : Meta.span) (ctx : extraction_ctx)
   if inside then F.pp_print_string fmt "(";
   (* Some binary operations have a special notation depending on the backend *)
   (match (backend (), binop) with
+  | ( Lean,
+      ( Eq (TLiteral (TFloat ty))
+      | Ne (TLiteral (TFloat ty))
+      | Lt (TFloat ty)
+      | Le (TFloat ty)
+      | Ge (TFloat ty)
+      | Gt (TFloat ty) ) ) ->
+      let op =
+        match binop with
+        | Eq _ -> "eq"
+        | Ne _ -> "ne"
+        | Lt _ -> "lt"
+        | Le _ -> "le"
+        | Ge _ -> "ge"
+        | Gt _ -> "gt"
+        | _ -> [%internal_error] span
+      in
+      F.fprintf fmt "Aeneas.Std.%s.%s" (float_name ty) op;
+      F.pp_print_space fmt ();
+      extract_expr ~inside:true arg0;
+      F.pp_print_space fmt ();
+      extract_expr ~inside:true arg1
   | HOL4, (Eq _ | Ne _)
   | (FStar | Coq | Lean), (Eq _ | Lt _ | Le _ | Ne _ | Ge _ | Gt _)
   | (FStar | Lean), (BoolAnd | BoolOr)

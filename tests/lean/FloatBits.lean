@@ -44,4 +44,36 @@ def tiny64 : Result F64 := do
 def signed_zero : Result F64 := do
   ok (Aeneas.Std.F64.mk 9223372036854775808#64)
 
+/-- [float_bits::negate32]:
+    Source: 'tests/src/float_bits.rs', lines 20:0-22:1
+    Visibility: public -/
+def negate32 (x : F32) : Result F32 := do
+  ok (Aeneas.Std.F32.neg x)
+
+/-- [float_bits::negate64]:
+    Source: 'tests/src/float_bits.rs', lines 24:0-26:1
+    Visibility: public -/
+def negate64 (x : F64) : Result F64 := do
+  ok (Aeneas.Std.F64.neg x)
+
+/-- [float_bits::compare32]:
+    Source: 'tests/src/float_bits.rs', lines 28:0-30:1
+    Visibility: public -/
+def compare32
+  (x : F32) (y : F32) :
+  Result (Bool × Bool × Bool × Bool × Bool × Bool)
+  := do
+  ok (Aeneas.Std.F32.eq x y, Aeneas.Std.F32.ne x y, Aeneas.Std.F32.lt x y,
+    Aeneas.Std.F32.le x y, Aeneas.Std.F32.gt x y, Aeneas.Std.F32.ge x y)
+
+/-- [float_bits::compare64]:
+    Source: 'tests/src/float_bits.rs', lines 32:0-34:1
+    Visibility: public -/
+def compare64
+  (x : F64) (y : F64) :
+  Result (Bool × Bool × Bool × Bool × Bool × Bool)
+  := do
+  ok (Aeneas.Std.F64.eq x y, Aeneas.Std.F64.ne x y, Aeneas.Std.F64.lt x y,
+    Aeneas.Std.F64.le x y, Aeneas.Std.F64.gt x y, Aeneas.Std.F64.ge x y)
+
 end float_bits

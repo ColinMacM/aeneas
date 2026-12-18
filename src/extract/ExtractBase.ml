@@ -937,6 +937,7 @@ let unop_name (unop : unop) : string =
         end
       | Coq -> if Option.is_none ty then "negb" else "scalar_not"
       | HOL4 -> "~")
+  | FloatNeg ty -> "Aeneas.Std." ^ float_name ty ^ ".neg"
   | Neg (int_ty : integer_type) -> (
       match backend () with
       | Lean -> "-."

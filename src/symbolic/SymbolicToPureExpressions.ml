@@ -556,6 +556,13 @@ and translate_function_call_aux (call : S.call) (e : S.expr) (ctx : bs_ctx) :
         | _ -> [%craise] ctx.span "Unreachable")
     | S.Unop (E.Neg overflow) -> (
         match args with
+        | [ { ty = TLiteral (TFloat ty); _ } ] when overflow = OWrap ->
+            let effect_info =
+              { can_fail = false; can_diverge = false; is_rec = false }
+            in
+            let ctx, dest = fresh_var_for_symbolic_value call.dest ctx in
+            let dest = mk_tpat_from_fvar dest_mplace dest in
+            (ctx, Unop (FloatNeg ty), effect_info, args, [], dest)
         | [ arg ] ->
             let int_ty = ty_as_integer ctx.span arg.ty in
             (* Note that negation can lead to an overflow and thus fail (it
