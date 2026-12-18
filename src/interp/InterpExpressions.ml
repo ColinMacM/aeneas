@@ -106,6 +106,8 @@ let literal_to_tvalue (span : Meta.span) (ty : scalar_type) (cv : literal)
   (* Scalar, boolean... *)
   | TBool, VBool v -> { value = VLiteral (VBool v); ty = TScalar ty }
   | TChar, VChar v -> { value = VLiteral (VChar v); ty = TScalar ty }
+  | TFloat ft, VFloat { float_ty; _ } when ft = float_ty ->
+      { value = VLiteral cv; ty = TScalar ty }
   | TInteger (Signed int_ty), VScalar (SignedInteger (sv_ty, _) as sv) ->
       (* Check the type and the ranges *)
       [%sanity_check] span (int_ty = sv_ty);

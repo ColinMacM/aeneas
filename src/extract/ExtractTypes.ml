@@ -100,6 +100,16 @@ let extract_literal (span : Meta.span) (fmt : F.formatter) ~(is_pattern : bool)
           if inside then F.pp_print_string fmt ")")
   | VStr s -> extract_str span ~inside fmt s
   | VPureString s -> extract_pure_string fmt s
+  | VFloat { float_bits; float_ty = (F32 | F64) as ty; _ }
+    when backend () = Lean && not is_pattern ->
+      (* Use Charon's exact encoding, not its decimal rendering. In particular,
+         signed zero, subnormals and NaN payloads must survive extraction. *)
+      let width = if ty = F32 then 32 else 64 in
+      if Z.sign float_bits < 0 || Z.numbits float_bits > width then
+        [%admit_raise] span "Float bits exceed the declared width" fmt
+      else
+        F.fprintf fmt "(Aeneas.Std.%s.mk %s#%d)" (float_name ty)
+          (Z.to_string float_bits) width
   | VChar _ | VFloat _ | VByteStr _ ->
       [%admit_raise] span
         "Float, string, non-ASCII chars and byte string literals are \

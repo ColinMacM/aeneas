@@ -104,6 +104,7 @@ let check_literal (span : Meta.span) (v : literal) (ty : literal_type) : unit =
       [%sanity_check] span (int_ty = ty)
   | TUInt int_ty, VScalar (UnsignedInteger (ty, _)) ->
       [%sanity_check] span (int_ty = ty)
+  | TFloat ft, VFloat { float_ty; _ } when ft = float_ty -> ()
   | TBool, VBool _ | TChar, VChar _ -> ()
   | _ -> [%craise] span "Inconsistent type"
 
