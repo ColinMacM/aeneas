@@ -193,7 +193,19 @@ let lean_builtin_types =
     mk_type "core::sync::atomic::AtomicU32" "core.sync.atomic.AtomicU32";
   ]
 
-let lean_builtin_consts = []
+let lean_builtin_consts =
+  [
+    (* file: "Aeneas/Std/FloatOps.lean", line: 62 *)
+    mk_global "core::f64::consts::FRAC_PI_2" "F64.halfPi" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 64 *)
+    mk_global "core::f64::consts::FRAC_PI_4" "F64.quarterPi" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 66 *)
+    mk_global "core::f64::consts::SQRT_2" "F64.sqrtTwo" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 58 *)
+    mk_global "core::f64::{f64}::EPSILON" "F64.epsilon" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 60 *)
+    mk_global "core::f64::{f64}::MIN_POSITIVE" "F64.minPositive" ~can_fail:false;
+  ]
 
 let lean_builtin_funs =
   [
@@ -419,6 +431,10 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/Core.lean", line: 115 *)
     mk_fun "core::clone::impls::{core::clone::Clone<&'0 @T>}::clone"
       "core.clone.impls.CloneShared.clone";
+    (* file: "Aeneas/Std/FloatOps.lean", line: 106 *)
+    mk_fun "core::clone::impls::{core::clone::Clone<f32>}::clone" "F32.clone";
+    (* file: "Aeneas/Std/FloatOps.lean", line: 52 *)
+    mk_fun "core::clone::impls::{core::clone::Clone<f64>}::clone" "F64.clone";
     (* file: "Aeneas/Std/Core/Cmp.lean", line: 23 *)
     mk_fun "core::cmp::Eq::assert_fields_are_eq"
       "core.cmp.Eq.assert_fields_are_eq.default";
@@ -456,6 +472,12 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/Cmp.lean", line: 237 *)
     mk_fun "core::cmp::impls::{core::cmp::PartialEq<bool, bool>}::eq"
       "core.cmp.impls.PartialEqBool.eq";
+    (* file: "Aeneas/Std/FloatOps.lean", line: 109 *)
+    mk_fun "core::cmp::impls::{core::cmp::PartialEq<f32, f32>}::eq"
+      "F32.partialEq";
+    (* file: "Aeneas/Std/FloatOps.lean", line: 55 *)
+    mk_fun "core::cmp::impls::{core::cmp::PartialEq<f64, f64>}::eq"
+      "F64.partialEq";
     (* file: "Aeneas/Std/Core/Cmp.lean", line: 282 *)
     mk_fun "core::cmp::impls::{core::cmp::PartialOrd<&'a @A, &'b @B>}::ge"
       "core.cmp.impls.PartialOrdShared.ge";
@@ -496,6 +518,30 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/Default.lean", line: 12 *)
     mk_fun "core::default::{core::default::Default<bool>}::default"
       "core.default.DefaultBool.default";
+    (* file: "Aeneas/Std/FloatOps.lean", line: 101 *)
+    mk_fun "core::f32::{f32}::clamp" "F32.clamp";
+    (* file: "Aeneas/Std/FloatOps.lean", line: 92 *)
+    mk_fun "core::f32::{f32}::copysign" "F32.copysign" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 89 *)
+    mk_fun "core::f32::{f32}::from_bits" "F32.fromBits" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 98 *)
+    mk_fun "core::f32::{f32}::next_down" "F32.nextDown" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 95 *)
+    mk_fun "core::f32::{f32}::next_up" "F32.nextUp" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 86 *)
+    mk_fun "core::f32::{f32}::to_bits" "F32.toBits" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 47 *)
+    mk_fun "core::f64::{f64}::clamp" "F64.clamp";
+    (* file: "Aeneas/Std/FloatOps.lean", line: 37 *)
+    mk_fun "core::f64::{f64}::copysign" "F64.copysign" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 34 *)
+    mk_fun "core::f64::{f64}::from_bits" "F64.fromBits" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 44 *)
+    mk_fun "core::f64::{f64}::next_down" "F64.nextDown" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 40 *)
+    mk_fun "core::f64::{f64}::next_up" "F64.nextUp" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 31 *)
+    mk_fun "core::f64::{f64}::to_bits" "F64.toBits" ~can_fail:false;
     (* file: "Aeneas/Std/Scalar/Display.lean", line: 58 *)
     mk_fun "core::fmt::num::imp::{core::fmt::Display<i128>}::fmt"
       "core.fmt.num.imp.DisplayI128.fmt";

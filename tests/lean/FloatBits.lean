@@ -76,4 +76,103 @@ def compare64
   ok (Aeneas.Std.F64.eq x y, Aeneas.Std.F64.ne x y, Aeneas.Std.F64.lt x y,
     Aeneas.Std.F64.le x y, Aeneas.Std.F64.gt x y, Aeneas.Std.F64.ge x y)
 
+/-- [float_bits::neighbors32]:
+    Source: 'tests/src/float_bits.rs', lines 36:0-39:1
+    Visibility: public -/
+def neighbors32 (bits : Std.U32) : Result (Std.U32 × Std.U32) := do
+  let x ← lift (F32.fromBits bits)
+  let fl ← lift (F32.nextDown x)
+  let i ← lift (F32.toBits fl)
+  let fl1 ← lift (F32.nextUp x)
+  let i1 ← lift (F32.toBits fl1)
+  ok (i, i1)
+
+/-- [float_bits::neighbors64]:
+    Source: 'tests/src/float_bits.rs', lines 41:0-44:1
+    Visibility: public -/
+def neighbors64 (bits : Std.U64) : Result (Std.U64 × Std.U64) := do
+  let x ← lift (F64.fromBits bits)
+  let fl ← lift (F64.nextDown x)
+  let i ← lift (F64.toBits fl)
+  let fl1 ← lift (F64.nextUp x)
+  let i1 ← lift (F64.toBits fl1)
+  ok (i, i1)
+
+/-- [float_bits::signed32]:
+    Source: 'tests/src/float_bits.rs', lines 46:0-48:1
+    Visibility: public -/
+def signed32 (x : F32) (sign : F32) : Result F32 := do
+  ok (F32.copysign x sign)
+
+/-- [float_bits::signed64]:
+    Source: 'tests/src/float_bits.rs', lines 50:0-52:1
+    Visibility: public -/
+def signed64 (x : F64) (sign : F64) : Result F64 := do
+  ok (F64.copysign x sign)
+
+/-- [float_bits::clamp32]:
+    Source: 'tests/src/float_bits.rs', lines 54:0-56:1
+    Visibility: public -/
+def clamp32 (x : F32) (lo : F32) (hi : F32) : Result F32 := do
+  F32.clamp x lo hi
+
+/-- [float_bits::clamp64]:
+    Source: 'tests/src/float_bits.rs', lines 58:0-60:1
+    Visibility: public -/
+def clamp64 (x : F64) (lo : F64) (hi : F64) : Result F64 := do
+  F64.clamp x lo hi
+
+/-- [float_bits::constants]:
+    Source: 'tests/src/float_bits.rs', lines 62:0-71:1
+    Visibility: public -/
+def constants : Result (F64 × F64 × F64 × F64 × F64) := do
+  ok (F64.epsilon, F64.minPositive, F64.halfPi, F64.quarterPi, F64.sqrtTwo)
+
+/-- [float_bits::Reading]
+    Source: 'tests/src/float_bits.rs', lines 74:0-74:37
+    Visibility: public -/
+def Reading := F32 × F64
+
+/-- [float_bits::{impl core::clone::Clone for float_bits::Reading}::clone]:
+    Source: 'tests/src/float_bits.rs', lines 73:9-73:14
+    Visibility: public -/
+def Reading.Insts.CoreCloneClone.clone (self : Reading) : Result Reading := do
+  let (fl, fl1) := self
+  let fl2 ← F32.clone fl
+  let fl3 ← F64.clone fl1
+  ok (fl2, fl3)
+
+/-- Trait implementation: [float_bits::{impl core::clone::Clone for float_bits::Reading}]
+    Source: 'tests/src/float_bits.rs', lines 73:9-73:14 -/
+@[reducible]
+def Reading.Insts.CoreCloneClone : core.clone.Clone Reading := {
+  clone := Reading.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [float_bits::{impl core::marker::StructuralPartialEq for float_bits::Reading}]
+    Source: 'tests/src/float_bits.rs', lines 73:16-73:25 -/
+@[reducible]
+def Reading.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq Reading := {
+}
+
+/-- [float_bits::{impl core::cmp::PartialEq<float_bits::Reading> for float_bits::Reading}::eq]:
+    Source: 'tests/src/float_bits.rs', lines 73:16-73:25
+    Visibility: public -/
+def Reading.Insts.CoreCmpPartialEqReading.eq
+  (self : Reading) (other : Reading) : Result Bool := do
+  let (fl, fl1) := self
+  let (fl2, fl3) := other
+  if Aeneas.Std.F32.eq fl fl2
+  then ok (Aeneas.Std.F64.eq fl1 fl3)
+  else ok false
+
+/-- Trait implementation: [float_bits::{impl core::cmp::PartialEq<float_bits::Reading> for float_bits::Reading}]
+    Source: 'tests/src/float_bits.rs', lines 73:16-73:25 -/
+@[reducible]
+def Reading.Insts.CoreCmpPartialEqReading : core.cmp.PartialEq Reading Reading
+  := {
+  eq := Reading.Insts.CoreCmpPartialEqReading.eq
+}
+
 end float_bits
