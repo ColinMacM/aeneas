@@ -441,6 +441,24 @@ let extract_cast_kind_gen (span : Meta.span)
       (* Different cases depending on the conversion *)
       (let cast_str, src, tgt =
          match (src, tgt) with
+         | (TInt _ | TUInt _), TFloat ((F32 | F64) as ty) when backend () = Lean
+           ->
+             let op =
+               match src with
+               | TInt _ -> "fromSigned"
+               | _ -> "fromUnsigned"
+             in
+             ("Aeneas.Std." ^ float_name ty ^ "." ^ op, None, None)
+         | TFloat ((F32 | F64) as ty), (TInt _ | TUInt _) when backend () = Lean
+           ->
+             let op =
+               match tgt with
+               | TInt _ -> "toSigned"
+               | _ -> "toUnsigned"
+             in
+             ( "Aeneas.Std." ^ float_name ty ^ "." ^ op,
+               None,
+               Some (integer_type_to_string (literal_as_integer tgt)) )
          | _, _ when literal_type_is_integer src && literal_type_is_integer tgt
            ->
              let src, tgt = (literal_as_integer src, literal_as_integer tgt) in
@@ -1383,6 +1401,10 @@ and extract_lets (span : Meta.span) (ctx : extraction_ctx) (fmt : F.formatter)
               F.pp_print_string fmt "let";
               F.pp_print_space fmt ());
             let ctx = extract_tpat span ctx fmt ~is_let:true ~inside:false lv in
+            (* A comparison in the first arm of a monadic match otherwise
+               infers Result Prop before Lean sees a Result Bool arm. *)
+            if backend () = Lean && monadic && lv.ty = TLiteral TBool then
+              F.pp_print_string fmt " : Bool";
             F.pp_print_space fmt ();
             let eq =
               match backend () with

@@ -691,6 +691,24 @@ and translate_function_call_aux (call : S.call) (e : S.expr) (ctx : bs_ctx) :
               | Expressions.Le -> Le (get_single_lit_ty ())
               | Expressions.Ge -> Ge (get_single_lit_ty ())
               | Expressions.Gt -> Gt (get_single_lit_ty ())
+              | Expressions.Add _
+              | Expressions.Sub _
+              | Expressions.Mul _
+              | Expressions.Div _
+                when match arg0.ty with
+                     | TLiteral (TFloat _) -> true
+                     | _ -> false -> (
+                  let ty =
+                    match get_single_lit_ty () with
+                    | TFloat ty -> ty
+                    | _ -> [%internal_error] ctx.span
+                  in
+                  match binop with
+                  | Expressions.Add _ -> FloatAdd ty
+                  | Expressions.Sub _ -> FloatSub ty
+                  | Expressions.Mul _ -> FloatMul ty
+                  | Expressions.Div _ -> FloatDiv ty
+                  | _ -> [%internal_error] ctx.span)
               | Expressions.Add om -> Add (om, get_single_int_ty ())
               | Expressions.Sub om -> Sub (om, get_single_int_ty ())
               | Expressions.Mul om -> Mul (om, get_single_int_ty ())
@@ -705,6 +723,14 @@ and translate_function_call_aux (call : S.call) (e : S.expr) (ctx : bs_ctx) :
                   let ty1 = ty_as_integer ctx.span arg1.ty in
                   Shr (om, ty0, ty1)
               | Expressions.Cmp -> Cmp (get_single_int_ty ())
+            in
+            (* Floating division by zero produces infinity or NaN, not
+               the integer-division panic represented by the LLBC opcode. *)
+            let effect_info =
+              match binop with
+              | FloatAdd _ | FloatSub _ | FloatMul _ | FloatDiv _ ->
+                  { effect_info with can_fail = false }
+              | _ -> effect_info
             in
             (ctx, Binop binop, effect_info, args, [], dest)
         | _ -> [%craise] ctx.span "Unreachable")

@@ -1176,6 +1176,13 @@ let eval_binary_op_symbolic (config : config) (span : Meta.span) (binop : binop)
         when v1.ty = v2.ty
              && (binop = Lt || binop = Le || binop = Ge || binop = Gt)
              && Config.backend () = Lean -> TScalar TBool
+      | TScalar (TFloat (F32 | F64)), _
+        when v1.ty = v2.ty
+             && Config.backend () = Lean
+             &&
+             match binop with
+             | Add OWrap | Sub OWrap | Mul OWrap | Div _ -> true
+             | _ -> false -> v1.ty
       | TScalar lty1, TScalar lty2
         when scalar_type_is_integer lty1 && scalar_type_is_integer lty2 -> (
           let int_ty1, int_ty2 = (ty_as_integer v1.ty, ty_as_integer v2.ty) in

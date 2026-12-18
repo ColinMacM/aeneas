@@ -731,8 +731,19 @@ let inline_unop unop = not (lift_unop unop)
 (** A helper predicate *)
 let lift_binop (binop : binop) : bool =
   match binop with
-  | Eq _ | Lt _ | Le _ | Ne _ | Ge _ | Gt _ | BoolAnd | BoolOr | BoolXor ->
-      false
+  | FloatAdd _
+  | FloatSub _
+  | FloatMul _
+  | FloatDiv _
+  | Eq _
+  | Lt _
+  | Le _
+  | Ne _
+  | Ge _
+  | Gt _
+  | BoolAnd
+  | BoolOr
+  | BoolXor -> false
   | BitXor _
   | BitAnd _
   | BitOr _

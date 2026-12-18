@@ -1,4 +1,5 @@
 module
+public import Aeneas.Std.Core.Cmp
 public import Aeneas.Std.Core.Core
 public import Aeneas.Std.Core.Ops
 public import Aeneas.Std.Core.Result
@@ -8,6 +9,22 @@ public section
 namespace Aeneas.Std
 
 open Result
+
+/-- Only two `Some` values invoke the payload comparison, including its effects. -/
+@[expose, rust_fun
+  "core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::eq"]
+def core.option.PartialEqOption.eq {T : Type _} (cmp : core.cmp.PartialEq T T)
+    (x y : Option T) : Result Bool :=
+  match x, y with
+  | some a, some b => cmp.eq a b
+  | none, none => ok true
+  | _, _ => ok false
+
+@[expose, reducible, rust_trait_impl
+  "core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>"]
+def core.option.PartialEqOption {T : Type _} (cmp : core.cmp.PartialEq T T) :
+    core.cmp.PartialEq (Option T) (Option T) where
+  eq := core.option.PartialEqOption.eq cmp
 
 /-- Returns the contained `some` value. The message is ignored: on `none`, this
     fails with `Error.panic`, which is the same behavior as `unwrap`. -/

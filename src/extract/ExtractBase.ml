@@ -961,6 +961,10 @@ let named_binop_name (binop : binop) : string =
     | FStar | Coq | HOL4 -> int_name int_ty ^ "_"
   in
   match binop with
+  | FloatAdd ty -> "Aeneas.Std." ^ float_name ty ^ ".add"
+  | FloatSub ty -> "Aeneas.Std." ^ float_name ty ^ ".sub"
+  | FloatMul ty -> "Aeneas.Std." ^ float_name ty ^ ".mul"
+  | FloatDiv ty -> "Aeneas.Std." ^ float_name ty ^ ".div"
   | Div (_, ty) -> add_int_name ty ^ "div"
   | Rem (_, ty) -> add_int_name ty ^ "rem"
   | Add (_, ty) -> add_int_name ty ^ "add"
@@ -1259,7 +1263,7 @@ let builtin_pure_functions () : (pure_builtin_fun_id * string) list =
         (IndexAtIndex Array, "Array.index_usize");
         (IndexMutAtIndex Slice, "Slice.index_mut_usize");
         (IndexMutAtIndex Array, "Array.index_mut_usize");
-        (ToResult, "lift");
+        (ToResult, "Aeneas.Std.lift");
         (ResultUnwrapMut, "core.result.Result.unwrap.mut");
         (GetTarget, "get_target");
         (TargetFeatureEnabled, "target_feature_enabled");
@@ -2123,6 +2127,18 @@ let basename_to_unique (ctx : extraction_ctx) (name : string) =
        the backend allows such collisions *)
     StringSet.mem s ctx.names_maps.names_map.names_set
     || StringSet.mem s ctx.names_maps.strict_names_map.names_set
+    (* In Lean a local [pose] makes [pose.frames.Point] a projection,
+       even in a type annotation. Look up the first possible descendant. *)
+    || backend () = Lean
+       &&
+       let prefix = s ^ "." in
+       match
+         StringSet.find_first_opt
+           (fun name -> String.compare name prefix >= 0)
+           ctx.names_maps.names_map.names_set
+       with
+       | Some name -> String.starts_with ~prefix name
+       | None -> false
   in
   basename_to_unique_aux collision name_append_index name
 

@@ -24,13 +24,13 @@ let lean_builtin_types =
       ~kind:
         (KEnum
            [ ("Less", Some "lt"); ("Equal", Some "eq"); ("Greater", Some "gt") ]);
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 49 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 60 *)
     mk_type "core::fmt::Arguments" "core.fmt.Arguments";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 10 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 11 *)
     mk_type "core::fmt::Error" "core.fmt.Error";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 14 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 15 *)
     mk_type "core::fmt::Formatter" "core.fmt.Formatter";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 52 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 49 *)
     mk_type "core::fmt::rt::Argument" "core.fmt.rt.Argument";
     (* file: "Aeneas/Std/Core/Iter.lean", line: 46 *)
     mk_type "core::iter::adapters::enumerate::Enumerate"
@@ -61,6 +61,8 @@ let lean_builtin_types =
     (* file: "Aeneas/Std/Core/Iter.lean", line: 70 *)
     mk_type "core::iter::adapters::zip::Zip" "core.iter.adapters.zip.Zip"
       ~kind:(KStruct [ ("fst", Some "fst"); ("snd", Some "snd") ]);
+    (* file: "Aeneas/Std/Core/Marker.lean", line: 10 *)
+    mk_type "core::marker::PhantomData" "core.marker.PhantomData";
     (* file: "Aeneas/Std/Scalar/CoreConvertNum.lean", line: 805 *)
     mk_type "core::num::error::TryFromIntError" "core.num.error.TryFromIntError";
     (* file: "Aeneas/Std/Core/Ops.lean", line: 78 *)
@@ -195,15 +197,19 @@ let lean_builtin_types =
 
 let lean_builtin_consts =
   [
-    (* file: "Aeneas/Std/FloatOps.lean", line: 62 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 106 *)
+    mk_global "core::f32::consts::PI" "F32.pi" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 76 *)
     mk_global "core::f64::consts::FRAC_PI_2" "F64.halfPi" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 64 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 78 *)
     mk_global "core::f64::consts::FRAC_PI_4" "F64.quarterPi" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 66 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 37 *)
+    mk_global "core::f64::consts::PI" "F64.pi" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 80 *)
     mk_global "core::f64::consts::SQRT_2" "F64.sqrtTwo" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 58 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 72 *)
     mk_global "core::f64::{f64}::EPSILON" "F64.epsilon" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 60 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 74 *)
     mk_global "core::f64::{f64}::MIN_POSITIVE" "F64.minPositive" ~can_fail:false;
   ]
 
@@ -423,7 +429,7 @@ let lean_builtin_funs =
     mk_fun
       "core::array::{core::ops::index::IndexMut<[@T; @N], @I, @O>}::index_mut"
       "core.array.Array.index_mut";
-    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 122 *)
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 139 *)
     mk_fun "core::bool::{bool}::then" "core.bool.Bool.then";
     (* file: "Aeneas/Std/Core/Borrow.lean", line: 17 *)
     mk_fun "core::borrow::{core::borrow::Borrow<@T, @T>}::borrow"
@@ -431,9 +437,9 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/Core.lean", line: 115 *)
     mk_fun "core::clone::impls::{core::clone::Clone<&'0 @T>}::clone"
       "core.clone.impls.CloneShared.clone";
-    (* file: "Aeneas/Std/FloatOps.lean", line: 106 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 129 *)
     mk_fun "core::clone::impls::{core::clone::Clone<f32>}::clone" "F32.clone";
-    (* file: "Aeneas/Std/FloatOps.lean", line: 52 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 66 *)
     mk_fun "core::clone::impls::{core::clone::Clone<f64>}::clone" "F64.clone";
     (* file: "Aeneas/Std/Core/Cmp.lean", line: 23 *)
     mk_fun "core::cmp::Eq::assert_fields_are_eq"
@@ -472,10 +478,10 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/Cmp.lean", line: 237 *)
     mk_fun "core::cmp::impls::{core::cmp::PartialEq<bool, bool>}::eq"
       "core.cmp.impls.PartialEqBool.eq";
-    (* file: "Aeneas/Std/FloatOps.lean", line: 109 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 132 *)
     mk_fun "core::cmp::impls::{core::cmp::PartialEq<f32, f32>}::eq"
       "F32.partialEq";
-    (* file: "Aeneas/Std/FloatOps.lean", line: 55 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 69 *)
     mk_fun "core::cmp::impls::{core::cmp::PartialEq<f64, f64>}::eq"
       "F64.partialEq";
     (* file: "Aeneas/Std/Core/Cmp.lean", line: 282 *)
@@ -518,30 +524,41 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/Default.lean", line: 12 *)
     mk_fun "core::default::{core::default::Default<bool>}::default"
       "core.default.DefaultBool.default";
-    (* file: "Aeneas/Std/FloatOps.lean", line: 101 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 100 *)
+    mk_fun "core::f32::{f32}::abs" "F32.abs" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 124 *)
     mk_fun "core::f32::{f32}::clamp" "F32.clamp";
-    (* file: "Aeneas/Std/FloatOps.lean", line: 92 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 115 *)
     mk_fun "core::f32::{f32}::copysign" "F32.copysign" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 89 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 112 *)
     mk_fun "core::f32::{f32}::from_bits" "F32.fromBits" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 98 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 103 *)
+    mk_fun "core::f32::{f32}::is_nan" "F32.isNan" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 121 *)
     mk_fun "core::f32::{f32}::next_down" "F32.nextDown" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 95 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 118 *)
     mk_fun "core::f32::{f32}::next_up" "F32.nextUp" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 86 *)
+    (* file: "Aeneas/Std/FloatOps.lean", line: 109 *)
     mk_fun "core::f32::{f32}::to_bits" "F32.toBits" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 47 *)
-    mk_fun "core::f64::{f64}::clamp" "F64.clamp";
-    (* file: "Aeneas/Std/FloatOps.lean", line: 37 *)
-    mk_fun "core::f64::{f64}::copysign" "F64.copysign" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 34 *)
-    mk_fun "core::f64::{f64}::from_bits" "F64.fromBits" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 44 *)
-    mk_fun "core::f64::{f64}::next_down" "F64.nextDown" ~can_fail:false;
-    (* file: "Aeneas/Std/FloatOps.lean", line: 40 *)
-    mk_fun "core::f64::{f64}::next_up" "F64.nextUp" ~can_fail:false;
     (* file: "Aeneas/Std/FloatOps.lean", line: 31 *)
+    mk_fun "core::f64::{f64}::abs" "F64.abs" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 61 *)
+    mk_fun "core::f64::{f64}::clamp" "F64.clamp";
+    (* file: "Aeneas/Std/FloatOps.lean", line: 51 *)
+    mk_fun "core::f64::{f64}::copysign" "F64.copysign" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 48 *)
+    mk_fun "core::f64::{f64}::from_bits" "F64.fromBits" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 34 *)
+    mk_fun "core::f64::{f64}::is_nan" "F64.isNan" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 58 *)
+    mk_fun "core::f64::{f64}::next_down" "F64.nextDown" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 54 *)
+    mk_fun "core::f64::{f64}::next_up" "F64.nextUp" ~can_fail:false;
+    (* file: "Aeneas/Std/FloatOps.lean", line: 45 *)
     mk_fun "core::f64::{f64}::to_bits" "F64.toBits" ~can_fail:false;
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 112 *)
+    mk_fun "core::fmt::float::{core::fmt::Debug<f64>}::fmt"
+      "core.fmt.float.DebugF64.fmt";
     (* file: "Aeneas/Std/Scalar/Display.lean", line: 58 *)
     mk_fun "core::fmt::num::imp::{core::fmt::Display<i128>}::fmt"
       "core.fmt.num.imp.DisplayI128.fmt";
@@ -617,52 +634,58 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Scalar/Fmt.lean", line: 8 *)
     mk_fun "core::fmt::num::{core::fmt::LowerHex<u16>}::fmt"
       "core.fmt.num.LowerHexU16.fmt";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 64 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 72 *)
     mk_fun "core::fmt::rt::{core::fmt::rt::Argument<'0>}::new_debug"
       "core.fmt.rt.Argument.new_debug";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 195 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 227 *)
     mk_fun "core::fmt::rt::{core::fmt::rt::Argument<'0>}::new_display"
       "core.fmt.rt.Argument.new_display";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 78 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 86 *)
     mk_fun "core::fmt::rt::{core::fmt::rt::Argument<'0>}::new_lower_hex"
       "core.fmt.rt.Argument.new_lower_hex";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 55 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 63 *)
     mk_fun "core::fmt::{core::fmt::Arguments<'a>}::from_str"
       "core.fmt.Arguments.from_str";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 58 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 67 *)
     mk_fun "core::fmt::{core::fmt::Arguments<'a>}::new" "core.fmt.Arguments.new";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 98 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 106 *)
     mk_fun "core::fmt::{core::fmt::Debug<&'0 @T>}::fmt"
       "core.fmt.DebugShared.fmt";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 110 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 127 *)
     mk_fun "core::fmt::{core::fmt::Debug<()>}::fmt" "core.fmt.DebugUnit.fmt";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 104 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 121 *)
     mk_fun "core::fmt::{core::fmt::Debug<bool>}::fmt" "core.fmt.DebugBool.fmt";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 125 *)
+    (* file: "Aeneas/Std/Core/Marker.lean", line: 33 *)
+    mk_fun "core::fmt::{core::fmt::Debug<core::marker::PhantomData<@T>>}::fmt"
+      "core.marker.DebugPhantomData.fmt";
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 142 *)
     mk_fun "core::fmt::{core::fmt::Formatter<'a>}::debug_struct_field1_finish"
       "core.fmt.Formatter.debug_struct_field1_finish";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 132 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 149 *)
     mk_fun "core::fmt::{core::fmt::Formatter<'a>}::debug_struct_field2_finish"
       "core.fmt.Formatter.debug_struct_field2_finish";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 140 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 157 *)
     mk_fun "core::fmt::{core::fmt::Formatter<'a>}::debug_struct_field3_finish"
       "core.fmt.Formatter.debug_struct_field3_finish";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 150 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 167 *)
     mk_fun "core::fmt::{core::fmt::Formatter<'a>}::debug_struct_field4_finish"
       "core.fmt.Formatter.debug_struct_field4_finish";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 161 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 178 *)
     mk_fun "core::fmt::{core::fmt::Formatter<'a>}::debug_struct_field5_finish"
       "core.fmt.Formatter.debug_struct_field5_finish";
     (* file: "Aeneas/Std/Core/FmtWithSlice.lean", line: 9 *)
     mk_fun "core::fmt::{core::fmt::Formatter<'a>}::debug_struct_fields_finish"
       "core.fmt.Formatter.debug_struct_fields_finish";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 171 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 188 *)
     mk_fun "core::fmt::{core::fmt::Formatter<'a>}::debug_tuple_field1_finish"
       "core.fmt.Formatter.debug_tuple_field1_finish";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 91 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 198 *)
+    mk_fun "core::fmt::{core::fmt::Formatter<'a>}::debug_tuple_field2_finish"
+      "core.fmt.Formatter.debug_tuple_field2_finish";
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 99 *)
     mk_fun "core::fmt::{core::fmt::Formatter<'a>}::write_fmt"
       "core.fmt.Formatter.write_fmt";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 85 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 93 *)
     mk_fun "core::fmt::{core::fmt::Formatter<'a>}::write_str"
       "core.fmt.Formatter.write_str";
     (* file: "Aeneas/Std/Core/Discriminant.lean", line: 28 *)
@@ -954,6 +977,15 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/Iter.lean", line: 717 *)
     mk_fun "core::iter::traits::iterator::Iterator::zip"
       "core.iter.traits.iterator.Iterator.zip.trait_default";
+    (* file: "Aeneas/Std/Core/Marker.lean", line: 13 *)
+    mk_fun
+      "core::marker::{core::clone::Clone<core::marker::PhantomData<@T>>}::clone"
+      "core.marker.ClonePhantomData.clone";
+    (* file: "Aeneas/Std/Core/Marker.lean", line: 22 *)
+    mk_fun
+      "core::marker::{core::cmp::PartialEq<core::marker::PhantomData<@T>, \
+       core::marker::PhantomData<@T>>}::eq"
+      "core.marker.PartialEqPhantomData.eq";
     (* file: "Aeneas/Std/Core/Core.lean", line: 56 *)
     mk_fun "core::mem::replace" "core.mem.replace" ~can_fail:false ~lift:false;
     (* file: "Aeneas/Std/Core/Core.lean", line: 60 *)
@@ -1121,6 +1153,11 @@ let lean_builtin_funs =
     mk_fun "core::ops::range::{core::ops::range::RangeInclusive<@Idx>}::new"
       "core.ops.range.RangeInclusive.new";
     (* file: "Aeneas/Std/Core/CoreOption.lean", line: 14 *)
+    mk_fun
+      "core::option::{core::cmp::PartialEq<core::option::Option<@T>, \
+       core::option::Option<@T>>}::eq"
+      "core.option.PartialEqOption.eq";
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 31 *)
     mk_fun "core::option::{core::option::Option<@T>}::expect"
       "core.option.Option.expect";
     (* file: "Aeneas/Std/Core/Core.lean", line: 98 *)
@@ -1129,13 +1166,13 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/Core.lean", line: 102 *)
     mk_fun "core::option::{core::option::Option<@T>}::is_some"
       "core.option.Option.is_some" ~can_fail:false ~lift:false;
-    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 84 *)
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 101 *)
     mk_fun "core::option::{core::option::Option<@T>}::is_some_and"
       "core.option.Option.is_some_and";
-    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 41 *)
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 58 *)
     mk_fun "core::option::{core::option::Option<@T>}::map"
       "core.option.Option.map";
-    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 24 *)
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 41 *)
     mk_fun "core::option::{core::option::Option<@T>}::ok_or"
       "core.option.Option.ok_or";
     (* file: "Aeneas/Std/Core/Core.lean", line: 95 *)
@@ -1157,7 +1194,7 @@ let lean_builtin_funs =
       "core::result::{core::ops::try_trait::Try<core::result::Result<@T, \
        @E>>}::branch"
       "core.result.Result.Insts.CoreOpsTry.branch";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 116 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 133 *)
     mk_fun "core::result::{core::result::Result<@T, @E>}::expect"
       "core.result.Result.expect";
     (* file: "Aeneas/Std/Core/Convert.lean", line: 76 *)
@@ -1169,7 +1206,7 @@ let lean_builtin_funs =
     (* file: "Aeneas/Std/Core/CoreResult.lean", line: 72 *)
     mk_fun "core::result::{core::result::Result<@T, @E>}::map_err"
       "core.result.Result.map_err";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 22 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 23 *)
     mk_fun "core::result::{core::result::Result<@T, @E>}::unwrap"
       "core.result.Result.unwrap";
     (* file: "Aeneas/Std/Core/CoreResult.lean", line: 99 *)
@@ -1476,13 +1513,13 @@ let lean_builtin_trait_decls =
     (* file: "Aeneas/Std/Core/Error.lean", line: 7 *)
     mk_trait_decl "core::error::Error" "core.error.Error"
       ~parent_clauses:[ "fmtDebugInst"; "fmtDisplayInst" ];
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 17 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 18 *)
     mk_trait_decl "core::fmt::Debug" "core.fmt.Debug"
       ~methods:[ ("fmt", "fmt") ];
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 70 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 78 *)
     mk_trait_decl "core::fmt::Display" "core.fmt.Display"
       ~methods:[ ("fmt", "fmt") ];
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 74 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 82 *)
     mk_trait_decl "core::fmt::LowerHex" "core.fmt.LowerHex"
       ~methods:[ ("fmt", "fmt") ];
     (* file: "Aeneas/Std/Core/Hash.lean", line: 13 *)
@@ -1557,9 +1594,9 @@ let lean_builtin_trait_decls =
           "hashInst";
         ]
       ~types:[ ("Discriminant", "Discriminant") ];
-    (* file: "Aeneas/Std/Core/Marker.lean", line: 10 *)
+    (* file: "Aeneas/Std/Core/Marker.lean", line: 46 *)
     mk_trait_decl "core::marker::Freeze" "core.marker.Freeze";
-    (* file: "Aeneas/Std/Core/Marker.lean", line: 7 *)
+    (* file: "Aeneas/Std/Core/Marker.lean", line: 43 *)
     mk_trait_decl "core::marker::StructuralPartialEq"
       "core.marker.StructuralPartialEq";
     (* file: "Aeneas/Std/Core/Ops.lean", line: 31 *)
@@ -1637,6 +1674,9 @@ let lean_builtin_trait_impls =
       ~keep_trait_clauses:(Some [ true; false ]);
     (* file: "Aeneas/Std/Core/Core.lean", line: 36 *)
     mk_trait_impl "core::clone::Clone<bool>" "core.clone.CloneBool";
+    (* file: "Aeneas/Std/Core/Marker.lean", line: 18 *)
+    mk_trait_impl "core::clone::Clone<core::marker::PhantomData<@T>>"
+      "core.marker.ClonePhantomData";
     (* file: "Aeneas/Std/Core/Cmp.lean", line: 255 *)
     mk_trait_impl "core::cmp::PartialEq<&'a @A, &'b @B>"
       "core.cmp.PartialEqShared";
@@ -1653,6 +1693,15 @@ let lean_builtin_trait_impls =
       ~keep_params:(Some [ true; true; false; false ]);
     (* file: "Aeneas/Std/Core/Cmp.lean", line: 240 *)
     mk_trait_impl "core::cmp::PartialEq<bool, bool>" "core.cmp.PartialEqBool";
+    (* file: "Aeneas/Std/Core/Marker.lean", line: 27 *)
+    mk_trait_impl
+      "core::cmp::PartialEq<core::marker::PhantomData<@T>, \
+       core::marker::PhantomData<@T>>"
+      "core.marker.PartialEqPhantomData";
+    (* file: "Aeneas/Std/Core/CoreOption.lean", line: 23 *)
+    mk_trait_impl
+      "core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>"
+      "core.option.PartialEqOption";
     (* file: "Aeneas/Std/Core/Cmp.lean", line: 287 *)
     mk_trait_impl "core::cmp::PartialOrd<&'a @A, &'b @B>"
       "core.cmp.PartialOrdShared";
@@ -1691,20 +1740,25 @@ let lean_builtin_trait_impls =
       "core.default.DefaultArrayEmpty";
     (* file: "Aeneas/Std/Array/Array.lean", line: 461 *)
     mk_trait_impl "core::default::Default<[@T; @N]>" "core.default.DefaultArray";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 179 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 211 *)
     mk_trait_impl "core::fmt::Debug<&'0 @T>" "core.fmt.DebugShared";
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 185 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 217 *)
     mk_trait_impl "core::fmt::Debug<()>" "core.fmt.DebugUnit";
     (* file: "Aeneas/Std/Array/ArrayDebug.lean", line: 18 *)
     mk_trait_impl "core::fmt::Debug<[@T; @N]>" "Array.Insts.CoreFmtDebug";
     (* file: "Aeneas/Std/Alloc/Vec.lean", line: 655 *)
     mk_trait_impl "core::fmt::Debug<alloc::vec::Vec<@T>>" "core.fmt.DebugVec"
       ~keep_params:(Some [ true; false ]);
-    (* file: "Aeneas/Std/Core/Fmt.lean", line: 190 *)
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 222 *)
     mk_trait_impl "core::fmt::Debug<bool>" "core.fmt.DebugBool";
     (* file: "Aeneas/Std/Array/ArraySlice.lean", line: 289 *)
     mk_trait_impl "core::fmt::Debug<core::array::TryFromSliceError>"
       "core.fmt.DebugTryFromSliceError";
+    (* file: "Aeneas/Std/Core/Marker.lean", line: 39 *)
+    mk_trait_impl "core::fmt::Debug<core::marker::PhantomData<@T>>"
+      "core.marker.DebugPhantomData";
+    (* file: "Aeneas/Std/Core/Fmt.lean", line: 117 *)
+    mk_trait_impl "core::fmt::Debug<f64>" "core.fmt.DebugF64";
     (* file: "Aeneas/Std/Scalar/Fmt.lean", line: 136 *)
     mk_trait_impl "core::fmt::Debug<i128>" "core.fmt.DebugI128";
     (* file: "Aeneas/Std/Scalar/Fmt.lean", line: 121 *)

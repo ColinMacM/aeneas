@@ -930,6 +930,10 @@ let binop_to_string (env : fmt_env) (binop : binop) =
   | Le lit_ty -> "<=" ^ lit_ty_to_string lit_ty
   | Ge lit_ty -> ">=" ^ lit_ty_to_string lit_ty
   | Gt lit_ty -> ">" ^ lit_ty_to_string lit_ty
+  | FloatAdd ty -> "+" ^ float_type_to_string ty
+  | FloatSub ty -> "-" ^ float_type_to_string ty
+  | FloatMul ty -> "*" ^ float_type_to_string ty
+  | FloatDiv ty -> "/" ^ float_type_to_string ty
   | Div (om, int_ty) ->
       Print.overflow_mode_to_string om ^ "./" ^ int_ty_to_string int_ty
   | Rem (om, int_ty) ->

@@ -2,6 +2,7 @@ module
 public import Aeneas.Std.Core.Core
 public import Aeneas.Std.Core.Result
 public import Aeneas.Std.Array.Array
+public import Aeneas.Std.FloatBits
 public import Aeneas.Std.StringDef
 public section
 
@@ -45,21 +46,28 @@ def core.result.Result.unwrap.mut {T E : Type _}
   | .Err _ => .fail .panic
 
 
--- TODO: this is a simplistic model
-@[expose, rust_type "core::fmt::Arguments"]
-def core.fmt.Arguments : Type := Unit
-
 @[expose, rust_type "core::fmt::rt::Argument"]
 def core.fmt.rt.Argument : Type := Unit
 
+/-- Symbolic inputs to `write_fmt`. The formatter abstracts away the output bytes:
+    this does not specify decimal rendering or Rust type names. -/
+inductive core.fmt.FormatArgs where
+  | literal (s : Str)
+  | encoded {N M : Std.Usize} (template : Std.Array Std.U8 N) (args : Std.Array core.fmt.rt.Argument M)
+  | debugF64 (x : F64)
+  | debugPhantomData
+
+@[expose, rust_type "core::fmt::Arguments"]
+def core.fmt.Arguments : Type := core.fmt.FormatArgs
+
 @[expose, rust_fun "core::fmt::{core::fmt::Arguments<'a>}::from_str"]
-def core.fmt.Arguments.from_str : Str → Result core.fmt.Arguments := fun _ => Result.ok ()
+def core.fmt.Arguments.from_str (s : Str) : Result core.fmt.Arguments :=
+  Result.ok (core.fmt.FormatArgs.literal s)
 
 @[expose, rust_fun "core::fmt::{core::fmt::Arguments<'a>}::new"]
 def core.fmt.Arguments.new {N : Std.Usize} {M : Std.Usize}
-  (_ : Std.Array Std.U8 N) (_ : Std.Array core.fmt.rt.Argument M) : Result core.fmt.Arguments :=
-  -- TODO
-  Result.ok ()
+  (template : Std.Array Std.U8 N) (args : Std.Array core.fmt.rt.Argument M) : Result core.fmt.Arguments :=
+  Result.ok (core.fmt.FormatArgs.encoded template args)
 
 @[expose, rust_fun "core::fmt::rt::{core::fmt::rt::Argument<'0>}::new_debug"]
 def core.fmt.rt.Argument.new_debug
@@ -100,6 +108,15 @@ def core.fmt.DebugShared.fmt {T : Type _} (DebugInst : core.fmt.Debug T) (x : T)
   (fmt : core.fmt.Formatter) :
   Result (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
   DebugInst.fmt x fmt
+
+@[expose, rust_fun "core::fmt::float::{core::fmt::Debug<f64>}::fmt"]
+def core.fmt.float.DebugF64.fmt (x : F64) (fmt : core.fmt.Formatter) :
+    Result (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  fmt.write_fmt (core.fmt.FormatArgs.debugF64 x)
+
+@[expose, reducible, rust_trait_impl "core::fmt::Debug<f64>"]
+def core.fmt.DebugF64 : core.fmt.Debug F64 where
+  fmt := core.fmt.float.DebugF64.fmt
 
 @[expose, rust_fun "core::fmt::{core::fmt::Debug<bool>}::fmt"]
 def core.fmt.DebugBool.fmt (_ : Bool) (fmt : core.fmt.Formatter) :
@@ -175,6 +192,21 @@ def core.fmt.Formatter.debug_tuple_field1_finish :
   -- TODO: more precise model that actually uses the `Debug` instance
   fun fmt _ _ =>
   .ok (.Ok (), fmt)
+
+/-- Punctuation is unobservable in the formatter model. Field implementations are
+    not: run them in order, threading the formatter and stopping at the first error. -/
+@[expose, rust_fun "core::fmt::{core::fmt::Formatter<'a>}::debug_tuple_field2_finish"]
+def core.fmt.Formatter.debug_tuple_field2_finish (fmt : core.fmt.Formatter) (name : Str)
+    (first second : Dyn (fun dyn => core.fmt.Debug dyn)) :
+    Result (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) := do
+  let (r, fmt) ← fmt.write_str name
+  match r with
+  | .Err e => .ok (.Err e, fmt)
+  | .Ok () =>
+    let (r, fmt) ← first.inst.fmt first.value fmt
+    match r with
+    | .Err e => .ok (.Err e, fmt)
+    | .Ok () => second.inst.fmt second.value fmt
 
 @[expose, reducible, rust_trait_impl "core::fmt::Debug<&'0 @T>"]
 def core.fmt.DebugShared {T : Type _} (DebugInst : core.fmt.Debug T) :

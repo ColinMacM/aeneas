@@ -415,9 +415,12 @@ module MakeMatcher (M : PrimMatcher) : Matcher = struct
             M.match_shared_loans match_rec ctx0 ctx1 ty id0 id1 sv
         | VMutLoan id0, VMutLoan id1 ->
             M.match_mut_loans match_rec ctx0 ctx1 ty id0 id1
-        | VSharedLoan _, VMutLoan _ | VMutLoan _, VSharedLoan _ ->
-            (* TODO: *)
-            [%craise_recover] M.recover M.span "Unimplemented"
+        | VSharedLoan _, VMutLoan id ->
+            M.match_mut_loan_with_other match_rec ctx0 ctx1 ~loan_is_left:false
+              ty id v0
+        | VMutLoan id, VSharedLoan _ ->
+            M.match_mut_loan_with_other match_rec ctx0 ctx1 ~loan_is_left:true
+              ty id v1
       end
     | VSymbolic sv0, VSymbolic sv1 ->
         [%cassert_recover] M.recover M.span
@@ -1588,6 +1591,15 @@ module MakeJoinMatcher (S : MatchJoinState) : PrimMatcher = struct
   let match_mut_loan_with_other (_match_rec : tvalue_matcher) (ctx0 : eval_ctx)
       (ctx1 : eval_ctx) ~(loan_is_left : bool) (ty : ety) (lid : loan_id)
       (other : tvalue) : tvalue =
+    (* A shared loan and a mutable loan cannot represent the same place
+       at the join. End the incoming loan using the caller's normal retry
+       path, which also synthesizes the write-back for mutable borrows.
+       Reorganizing a loop target must leave the fixed left context intact. *)
+    (match other.value with
+    | VLoan (VSharedLoan (shared, _)) ->
+        let incoming = if loan_is_left then shared else lid in
+        raise (ValueMatchFailure (LoanInRight incoming))
+    | _ -> ());
     (* Sanity checks *)
     [%cassert_recover] S.recover span
       (not (ety_has_nested_borrows (Some span) ctx0.type_ctx.type_infos ty))

@@ -28,6 +28,20 @@ end FloatBits
 
 namespace F64
 
+@[rust_fun "core::f64::{f64}::abs" -canFail]
+def abs (x : F64) : F64 := ⟨x.bits &&& 0x7fffffffffffffff#64⟩
+
+@[rust_fun "core::f64::{f64}::is_nan" -canFail]
+def isNan (x : F64) : Bool := x.key.isNone
+
+@[rust_const "core::f64::consts::PI"]
+def pi : F64 := ⟨0x400921fb54442d18#64⟩
+
+example : (abs ⟨0xfff8000000000123#64⟩).bits = 0x7ff8000000000123#64 := by decide
+example : (abs ⟨0x8000000000000000#64⟩).bits = 0 := by decide
+example : (isNan ⟨0x7ff0000000000000#64⟩) = false := by decide
+example : (isNan ⟨0xfff0000000000001#64⟩) = true := by decide
+
 @[rust_fun "core::f64::{f64}::to_bits" -canFail]
 def toBits (x : F64) : U64 := ⟨x.bits⟩
 
@@ -82,6 +96,15 @@ theorem copySign_bits (x y : F64) :
 end F64
 
 namespace F32
+
+@[rust_fun "core::f32::{f32}::abs" -canFail]
+def abs (x : F32) : F32 := ⟨x.bits &&& 0x7fffffff#32⟩
+
+@[rust_fun "core::f32::{f32}::is_nan" -canFail]
+def isNan (x : F32) : Bool := x.key.isNone
+
+@[rust_const "core::f32::consts::PI"]
+def pi : F32 := ⟨0x40490fdb#32⟩
 
 @[rust_fun "core::f32::{f32}::to_bits" -canFail]
 def toBits (x : F32) : U32 := ⟨x.bits⟩
